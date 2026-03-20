@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AdSpy Pro</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#08090d;--card:#0f1117;--card2:#141720;--border:#1f2333;--border2:#2a2f45;--green:#12e887;--gdim:rgba(18,232,135,0.12);--yellow:#f5c518;--ydim:rgba(245,197,24,0.12);--red:#ff4757;--rdim:rgba(255,71,87,0.1);--blue:#4dabf7;--bdim:rgba(77,171,247,0.1);--purple:#b97cff;--text:#dde1f0;--muted:#4e5572;--muted2:#6b7399}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;font-size:13px;min-height:100vh;overflow-x:hidden}
+
+/* HEADER */
+header{background:rgba(8,9,13,.97);border-bottom:1px solid var(--border);padding:0 20px;height:52px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100}
+.logo{font-family:'Bebas Neue',sans-serif;font-size:22px;letter-spacing:2px;color:var(--green);text-shadow:0 0 16px rgba(18,232,135,.5)}
+.logo span{color:var(--text)}
+.hright{display:flex;gap:12px;align-items:center}
+.live{display:flex;align-items:center;gap:5px;background:var(--gdim);border:1px solid rgba(18,232,135,.25);border-radius:20px;padding:3px 10px;font-size:10px;color:var(--green);font-weight:700;letter-spacing:1px}
+.dot{width:6px;height:6px;border-radius:50%;background:var(--green);box-shadow:0 0 6px var(--green);animation:blink 1.2s ease infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.2}}
+#clk{font-size:11px;color:var(--muted2);font-variant-numeric:tabular-nums}
+
+/* TABS */
+.tabs{display:flex;gap:2px;padding:12px 20px 0;border-bottom:1px solid var(--border);overflow-x:auto;background:var(--bg)}
+.tab{padding:8px 14px;border-radius:7px 7px 0 0;border:1px solid transparent;border-bottom:none;cursor:pointer;font-weight:500;font-size:12px;color:var(--muted2);transition:all .2s;position:relative;bottom:-1px;white-space:nowrap;background:transparent}
+.tab:hover{color:var(--text)}
+.tab.active{background:var(--card);border-color:var(--border);border-bottom-color:var(--card);color:var(--green);font-weight:700}
+
+/* PAGES */
+.page{display:none;padding:18px 20px}
+.page.active{display:block}
+
+/* STATS BAR */
+.stats{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:18px}
+.stat{background:var(--card);border:1px solid var(--border);border-radius:9px;padding:12px 14px;position:relative;overflow:hidden}
+.stat::after{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--green),var(--blue));opacity:.5}
+.slabel{font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:6px}
+.sval{font-family:'Bebas Neue',sans-serif;font-size:28px;line-height:1}
+.ssub{font-size:10px;color:var(--muted2);margin-top:2px}
+.cg{color:var(--green)}.cy{color:var(--yellow)}.cr{color:var(--red)}.cb{color:var(--blue)}
+
+/* NICHO GRID */
+.nicho-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:20px}
+.nc{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:14px;cursor:pointer;transition:all .2s;position:relative;overflow:hidden}
+.nc:hover{border-color:var(--border2);transform:translateY(-2px);box-shadow:0 6px 20px rgba(0,0,0,.3)}
+.nc.sel{border-color:var(--green);background:var(--gdim)}
+.nc::before{content:'';position:absolute;top:0;left:0;right:0;height:3px}
+.c1::before{background:linear-gradient(90deg,#12e887,#4dabf7)}
+.c2::before{background:linear-gradient(90deg,#f5c518,#ff4757)}
+.c3::before{background:linear-gradient(90deg,#b97cff,#4dabf7)}
+.c4::before{background:linear-gradient(90deg,#ff4757,#f5c518)}
+.c5::before{background:linear-gradient(90deg,#4dabf7,#12e887)}
+.c6::before{background:linear-gradient(90deg,#12e887,#b97cff)}
+.nc-ico{font-size:22px;margin-bottom:6px}
+.nc-name{font-family:'Bebas Neue',sans-serif;font-size:14px;letter-spacing:.5px;margin-bottom:3px}
+.nc-desc{font-size:10px;color:var(--muted2);line-height:1.5;margin-bottom:8px}
+.heat-row{display:flex;align-items:center;gap:5px;margin-bottom:6px}
+.heat-lbl{font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
+.hbars{display:flex;gap:2px}
+.hb{width:11px;height:7px;border-radius:2px;background:var(--border)}
+.hb.f{background:var(--red)}.hb.h{background:var(--yellow)}.hb.o{background:var(--green)}
+.nc-tags{display:flex;gap:3px;flex-wrap:wrap;margin-bottom:10px}
+.ntag{font-size:8px;padding:2px 6px;border-radius:3px;background:var(--card2);border:1px solid var(--border2);color:var(--muted2)}
+.nc-btn{width:100%;padding:7px;border-radius:6px;background:var(--gdim);border:1px solid rgba(18,232,135,.2);color:var(--green);font-size:10px;font-weight:700;cursor:pointer;transition:all .2s;font-family:'DM Sans',sans-serif}
+.nc-btn:hover{background:var(--green);color:#08090d}
+
+/* FOUND RESULTS */
+.found-header{font-family:'Bebas Neue',sans-serif;font-size:18px;letter-spacing:.5px;margin-bottom:12px;color:var(--green)}
+.found-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:24px}
+.fc{background:var(--card);border:1px solid rgba(18,232,135,.2);border-radius:10px;padding:13px;animation:fin .4s ease}
+@keyframes fin{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:translateY(0)}}
+.fc-name{font-weight:700;font-size:13px;margin-bottom:2px}
+.fc-nicho{font-size:10px;color:var(--muted2);margin-bottom:8px}
+.fc-scale{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.fc-num{font-family:'Bebas Neue',sans-serif;font-size:24px;line-height:1}
+.fc-bar-wrap{flex:1}
+.fc-bar{height:4px;background:var(--border);border-radius:2px;overflow:hidden;margin-bottom:3px}
+.fc-fill{height:100%;border-radius:2px;transition:width 1s ease}
+.fc-signal{font-size:10px;color:var(--muted2)}
+.fc-acts{display:flex;gap:6px}
+.btn{padding:7px 12px;border-radius:6px;font-family:'DM Sans',sans-serif;font-size:11px;font-weight:700;cursor:pointer;border:none;transition:all .2s;text-decoration:none;display:inline-flex;align-items:center;gap:4px}
+.bp{background:var(--green);color:#08090d}
+.bp:hover{box-shadow:0 0 12px rgba(18,232,135,.35)}
+.bo{background:transparent;border:1px solid var(--border2);color:var(--text)}
+.bo:hover{border-color:var(--green);color:var(--green)}
+.bsav{background:var(--gdim)!important;color:var(--green)!important;border:1px solid rgba(18,232,135,.3)!important}
+
+/* RADAR CARDS */
+.agrid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.acard{background:var(--card);border:1px solid var(--border);border-radius:11px;overflow:hidden;transition:all .25s}
+.acard:hover{border-color:var(--border2)}
+.acard.hot{border-color:rgba(245,197,24,.3)}
+.ahead{padding:12px 16px;border-bottom:1px solid var(--border);display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.acard.hot .ahead{background:linear-gradient(135deg,rgba(245,197,24,.05),transparent)}
+.aname{font-family:'Bebas Neue',sans-serif;font-size:17px;letter-spacing:.5px}
+.alegal{font-size:10px;color:var(--muted2);margin-top:1px}
+.abadges{display:flex;gap:4px;flex-wrap:wrap;margin-top:6px}
+.badge{font-size:8px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;padding:2px 6px;border-radius:3px}
+.bs{background:rgba(77,171,247,.15);color:var(--blue);border:1px solid rgba(77,171,247,.3)}
+.bd{background:var(--gdim);color:var(--green);border:1px solid rgba(18,232,135,.25)}
+.byt{background:var(--rdim);color:var(--red);border:1px solid rgba(255,71,87,.3)}
+.bsh{background:var(--ydim);color:var(--yellow);border:1px solid rgba(245,197,24,.3)}
+.bhot{background:var(--ydim);color:var(--yellow);border:1px solid rgba(245,197,24,.4);animation:pb 2s ease infinite}
+@keyframes pb{0%,100%{opacity:1}50%{opacity:.4}}
+.smeter{display:flex;flex-direction:column;align-items:flex-end;gap:2px;min-width:68px}
+.snum{font-family:'Bebas Neue',sans-serif;font-size:24px;line-height:1}
+.slab{font-size:9px;color:var(--muted2)}
+.sbar{width:68px;height:3px;background:var(--border);border-radius:2px;overflow:hidden}
+.sfill{height:100%;border-radius:2px}
+.abody{padding:12px 16px}
+.dlabel{font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:4px}
+.dtags{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:10px}
+.dtag{font-size:10px;padding:3px 8px;border-radius:3px;background:var(--card2);border:1px solid var(--border2);color:var(--blue);text-decoration:none;transition:all .2s}
+.dtag:hover{background:var(--bdim);border-color:var(--blue)}
+.sigs{margin-bottom:8px}
+.sig{display:flex;align-items:center;gap:6px;padding:5px 0;border-bottom:1px solid var(--border);font-size:11px}
+.sig:last-child{border-bottom:none}
+.sico{font-size:12px;width:16px;text-align:center}
+.stxt{flex:1;color:var(--muted2)}
+.sval2{font-weight:700;color:var(--text)}
+.chks{margin:6px 0}
+.chk{display:flex;align-items:center;gap:7px;padding:5px 7px;border-radius:5px;cursor:pointer;transition:background .15s;font-size:11px}
+.chk:hover{background:var(--card2)}
+.cbox{width:14px;height:14px;border-radius:3px;border:2px solid var(--border2);flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:all .2s;font-size:9px}
+.chk.checked .cbox{background:var(--green);border-color:var(--green);color:#08090d}
+.chk.checked .clabel{text-decoration:line-through;color:var(--muted)}
+.narea{width:100%;margin-top:8px;background:var(--card2);border:1px solid var(--border);border-radius:6px;padding:8px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:11px;resize:vertical;min-height:55px;transition:border-color .2s}
+.narea:focus{outline:none;border-color:var(--green)}
+.narea::placeholder{color:var(--muted)}
+.acts{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
+
+/* ALERTAS */
+.legbox{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:14px 16px;margin-bottom:16px}
+.legtitle{font-weight:700;font-size:12px;margin-bottom:10px}
+.legrow{display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid var(--border);font-size:12px}
+.legrow:last-child{border-bottom:none}
+.legico{font-size:16px;width:24px;text-align:center}
+.legcp{font-family:'Bebas Neue',sans-serif;font-size:16px;width:50px}
+.legwhat{flex:1;color:var(--muted2)}
+.legact{font-weight:700}
+
+.fpanel{background:var(--card);border:1px solid var(--border);border-radius:10px;overflow:hidden;margin-bottom:16px}
+.fhead{padding:11px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;background:var(--card2)}
+.ftitle{font-weight:700;font-size:13px}
+.fbody{padding:8px;display:flex;flex-direction:column;gap:6px;max-height:340px;overflow-y:auto}
+.fi{padding:10px 12px;border-radius:7px;background:var(--card2);border:1px solid var(--border);animation:fin .4s ease}
+.fi.fire{border-color:rgba(245,197,24,.3)}
+.fi.nw{border-color:rgba(18,232,135,.25)}
+.ftop{display:flex;align-items:center;gap:6px;margin-bottom:3px}
+.fico{font-size:14px}
+.fdom{font-weight:700;font-size:12px}
+.ftime{margin-left:auto;font-size:10px;color:var(--muted)}
+.fdesc{font-size:11px;color:var(--muted2);line-height:1.5}
+.fsteps{display:flex;align-items:center;gap:3px;margin-top:6px;flex-wrap:wrap}
+.sp{font-size:9px;padding:2px 6px;border-radius:3px;background:var(--bg);border:1px solid var(--border2);color:var(--muted2)}
+.sp.act{background:var(--gdim);border-color:rgba(18,232,135,.3);color:var(--green);font-weight:700}
+.sp.mega{background:var(--ydim);border-color:rgba(245,197,24,.3);color:var(--yellow);font-weight:700}
+.sarr{color:var(--muted);font-size:9px}
+
+/* TOOLS */
+.tgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.tcard{background:var(--card);border:1px solid var(--border);border-radius:9px;padding:12px 14px;display:flex;align-items:center;gap:10px;text-decoration:none;transition:all .2s}
+.tcard:hover{border-color:var(--green);background:var(--gdim)}
+.tico{font-size:20px;width:28px;text-align:center}
+.tname{font-weight:700;font-size:12px;color:var(--text)}
+.tdesc{font-size:10px;color:var(--muted2);margin-top:1px}
+.tfree{margin-left:auto;font-size:9px;font-weight:700;padding:2px 7px;border-radius:3px;background:var(--gdim);color:var(--green);border:1px solid rgba(18,232,135,.25);white-space:nowrap}
+
+/* SAVED */
+.sempty{text-align:center;padding:50px 20px;color:var(--muted2)}
+.sempty-ico{font-size:40px;margin-bottom:10px}
+.svgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.svcard{background:var(--card);border:1px solid var(--border);border-radius:9px;padding:13px;animation:fin .3s ease}
+.svname{font-weight:700;margin-bottom:2px}
+.svtime{font-size:10px;color:var(--muted2);margin-bottom:8px}
+.svnote{font-size:11px;color:var(--muted2);font-style:italic;background:var(--card2);border-radius:5px;padding:7px;margin-bottom:8px;min-height:32px}
+
+/* QUERY BUILDER */
+.qb{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:14px 16px;margin-bottom:18px}
+.qb-title{font-weight:700;font-size:13px;margin-bottom:12px}
+.qb-row{display:flex;gap:7px;flex-wrap:wrap;align-items:center;margin-bottom:8px}
+.qb-lbl{font-size:10px;color:var(--muted2);width:80px;flex-shrink:0}
+.chips{display:flex;gap:5px;flex-wrap:wrap;flex:1}
+.chip{font-size:10px;padding:4px 10px;border-radius:15px;border:1px solid var(--border2);color:var(--muted2);cursor:pointer;transition:all .2s;background:var(--card2)}
+.chip:hover{border-color:var(--green);color:var(--green)}
+.chip.active{background:var(--gdim);border-color:var(--green);color:var(--green);font-weight:700}
+.qb-result{background:var(--card2);border:1px solid var(--border2);border-radius:7px;padding:10px 12px;margin-top:10px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.qb-query{color:var(--green);font-weight:700;font-size:11px;flex:1}
+.qb-copy{background:var(--green);color:#08090d;border:none;border-radius:5px;padding:5px 12px;font-size:10px;font-weight:700;cursor:pointer;font-family:'DM Sans',sans-serif}
+
+.seclabel{font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:2px;margin:16px 0 10px;display:flex;align-items:center;gap:8px}
+.seclabel::after{content:'';flex:1;height:1px;background:var(--border)}
+
+/* TOAST */
+#toast{position:fixed;bottom:20px;right:20px;z-index:999;background:var(--green);color:#08090d;font-weight:700;padding:10px 16px;border-radius:7px;font-size:12px;transform:translateY(60px);opacity:0;transition:all .3s;pointer-events:none}
+#toast.show{transform:translateY(0);opacity:1}
+
+::-webkit-scrollbar{width:3px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:3px}
+</style>
+</head>
+<body>
+<div id="toast"></div>
+
+<header>
+  <div class="logo">AdSpy <span>Pro</span></div>
+  <div class="hright">
+    <div class="live"><div class="dot"></div>RADAR ATIVO</div>
+    <div id="clk"></div>
+  </div>
+</header>
+
+<div class="tabs">
+  <div class="tab active" onclick="showPage('radar',this)">🎯 Radar (6 alvos)</div>
+  <div class="tab" onclick="showPage('descoberta',this)">🔎 Descobrir Novos</div>
+  <div class="tab" onclick="showPage('alertas',this)">🔔 Alertas</div>
+  <div class="tab" onclick="showPage('salvos',this)">💾 Salvos (<span id="svCount">0</span>)</div>
+  <div class="tab" onclick="showPage('guia',this)">📖 Guia</div>
+</div>
+
+<!-- ══ RADAR ══ -->
+<div id="page-radar" class="page active">
+  <div class="stats">
+    <div class="stat"><div class="slabel">Anunciantes</div><div class="sval cg">6</div><div class="ssub">seus alvos</div></div>
+    <div class="stat"><div class="slabel">Escalando Agora</div><div class="sval cy">4</div><div class="ssub">4+ cópias</div></div>
+    <div class="stat"><div class="slabel">Sinal Mais Forte</div><div class="sval cr">×50</div><div class="ssub">Orbio World</div></div>
+    <div class="stat"><div class="slabel">Redes Ativas</div><div class="sval cb">4</div><div class="ssub">Search·Display·YT·Shop</div></div>
+    <div class="stat"><div class="slabel">Seus Salvos</div><div class="sval cg" id="savedCount">0</div><div class="ssub">anunciantes</div></div>
+  </div>
+  <div class="agrid">
+
+    <div class="acard hot">
+      <div class="ahead">
+        <div><div class="aname">Orbio World UAB</div><div class="alegal">Lituânia · Gadgets e-commerce</div>
+        <div class="abadges"><span class="badge byt">YouTube</span><span class="badge bd">Display</span><span class="badge bs">Search</span><span class="badge bhot">🔥 MEGA</span></div></div>
+        <div class="smeter"><div class="snum cy">×50</div><div class="slab">cópias</div><div class="sbar"><div class="sfill" style="width:100%;background:var(--yellow)"></div></div></div>
+      </div>
+      <div class="abody">
+        <div class="dlabel">Espionar no Transparency</div>
+        <div class="dtags">
+          <a class="dtag" href="https://adstransparency.google.com" target="_blank">derila.com ↗</a>
+          <a class="dtag" href="https://adstransparency.google.com" target="_blank">synoshi.com ↗</a>
+          <a class="dtag" href="https://adstransparency.google.com" target="_blank">nuubu.com ↗</a>
+        </div>
+        <div class="sigs">
+          <div class="sig"><span class="sico">📈</span><span class="stxt">Escala</span><span class="sval2 cy">1→4→10→50</span></div>
+          <div class="sig"><span class="sico">🎯</span><span class="stxt">Rede</span><span class="sval2">YouTube Ads</span></div>
+          <div class="sig"><span class="sico">💡</span><span class="stxt">Estratégia</span><span class="sval2">Problema → Solução</span></div>
+        </div>
+        <div class="chks">
+          <div class="chk" onclick="toggleCheck(this)"><div class="cbox"></div><span class="clabel">Ver anúncios no Transparency</span></div>
+          <div class="chk" onclick="toggleCheck(this)"><div class="cbox"></div><span class="clabel">Anotar headline dos vídeos</span></div>
+          <div class="chk" onclick="toggleCheck(this)"><div class="cbox"></div><span class="clabel">Copiar estrutura para campanha</span></div>
+        </div>
+        <textarea class="narea" placeholder="Suas anotações..." id="note-orbio"></textarea>
+        <div class="acts">
+          <a href="https://adstransparency.google.com" target="_blank" class="btn bp">🔍 Espionar</a>
+          <button class="btn bo" onclick="saveAdv('Orbio World UAB','orbio')">💾 Salvar</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="acard hot">
+      <div class="ahead">
+        <div><div class="aname">Convenity UAB</div><div class="alegal">Lituânia · Marca Huusk Knives</div>
+        <div class="abadges"><span class="badge bs">Search</span><span class="badge bd">Display</span><span class="badge bhot">🔥 ESCALANDO</span></div></div>
+        <div class="smeter"><div class="snum cy">×22</div><div class="slab">cópias</div><div class="sbar"><div class="sfill" style="width:44%;background:var(--yellow)"></div></div></div>
+      </div>
+      <div class="abody">
+        <div class="dlabel">Espionar no Transparency</div>
+        <div class="dtags">
+          <a class="dtag" href="https://adstransparency.google.com" target="_blank">huusk.com ↗</a>
+          <a class="dtag" href="https://adstransparency.google.com" target="_blank">matsato.com ↗</a>
+        </div>
+        <div class="sigs">
+          <div class="sig"><span class="sico">📈</span><span class="stxt">Escala</span><span class="sval2 cy">1→4→22</span></div>
+          <div class="sig"><span class="sico">🎯</span><span class="stxt">Rede</span><span class="sval2">Search + Display</span></div>
+          <div class="sig"><span class="sico">💡</span><span class="stxt">Estratégia</span><span class="sval2">Desconto + Urgência</span></div>
+        </div>
+        <div class="chks">
+          <div class="chk" onclick="toggleCheck(this)"><div class="cbox"></div><span class="clabel">Buscar huusk.com no Transparency</span></div>
+          <div class="chk" onclick="toggleCheck(this)"><div class="cbox"></div><span class="clabel">Anotar texto dos anúncios Search</span></div>
+          <div class="chk" onclick="toggleCheck(this)"><div class="cbox"></div><span class="clabel">Ver extensões usadas</span></div>
+        </div>
+        <textarea class="narea" placeholder="Suas anotações..."></textarea>
+        <div class="acts">
+          <a href="https://adstransparency.google.com" target="_blank" class="btn bp">🔍 Espionar</a>
+          <button class="btn bo" onclick="saveAdv('Convenity UAB','convenity')">💾 Salvar</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="acard">
+      <div class="ahead">
+        <div><div class="aname">Derila (Produto)</div><div class="alegal">Orbio World · Travesseiro ergonômico</div>
+        <div class="abadges"><span class="badge byt">YouTube</span><span class="badge bd">Display</span></div></div>
+        <div class="smeter"><div class="snum cg">×15</div><div class="slab">cópias</div><div class="sbar"><div class="sfill" style="width:30%;background:var(--green)"></div></div></div>
+      </div>
+      <div class="abody">
+        <div class="dtags"><a class="dtag" href="https://adstransparency.google.com" target="_blank">derila.com ↗</a></div>
+        <div class="sigs">
+          <div class="sig"><span class="sico">📈</span><span class="stxt">Escala</span><span class="sval2 cg">1→4→15</span></div>
+          <div class="sig"><span class="sico">💡</span><span class="stxt">Estratégia</span><span class="sval2">Dor pescoço → solução</span></div>
+        </div>
+        <div class="chks">
+          <div class="chk" onclick="toggleCheck(this)"><div class="cbox"></div><span class="clabel">Assistir vídeo completo do anúncio</span></div>
+          <div class="chk" onclick="toggleCheck(this)"><div class="cbox"></div><span class="clabel">Anotar gancho / problema / CTA</span></div>
+        </div>
+        <textarea class="narea" placeholder="Suas anotações..."></textarea>
+        <div class="acts">
+          <a href="https://adstransparency.google.com" target="_blank" class="btn bp">🔍 Espionar</a>
+          <button class="btn bo" onclick="saveAdv('Derila','derila')">💾 Salvar</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="acard">
+      <div class="ahead">
+        <div><div class="aname">Lummerce I.K.E.</div><div class="alegal">Grécia · E-commerce / SaaS</div>
+        <div class="abadges"><span class="badge bs">Search</span><span class="badge bd">Display</span></div></div>
+        <div class="smeter"><div class="snum cb">×8</div><div class="slab">cópias</div><div class="sbar"><div class="sfill" style="width:16%;background:var(--blue)"></div></div></div>
+      </div>
+      <div class="abody">
+        <div class="dtags"><a class="dtag" href="https://adstransparency.google.com" target="_blank">lummerce.com ↗</a></div>
+        <div class="sigs">
+          <div class="sig"><span class="sico">📈</span><span class="stxt">Escala</span><span class="sval2 cb">1→4→8</span></div>
+          <div class="sig"><span class="sico">🎯</span><span class="stxt">Rede</span><span class="sval2">Google Search</span></div>
+        </div>
+        <div class="chks">
+          <div class="chk" onclick="toggleCheck(this)"><div class="cbox"></div><span class="clabel">Copiar headlines dos anúncios</span></div>
+          <div class="chk" onclick="toggleCheck(this)"><div class="cbox"></div><span class="clabel">Analisar landing page</span></div>
+        </div>
+        <textarea class="narea" placeholder="Suas anotações..."></textarea>
+        <div class="acts">
+          <a href="https://adstransparency.google.com" target="_blank" class="btn bp">🔍 Espionar</a>
+          <button class="btn bo" onclick="saveAdv('Lummerce I.K.E.','lummerce')">💾 Salvar</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="acard">
+      <div class="ahead">
+        <div><div class="aname">Timothy Peter McKinlay</div><div class="alegal">Anunciante individual · Performance</div>
+        <div class="abadges"><span class="badge bs">Search</span></div></div>
+        <div class="smeter"><div class="snum cg">×4</div><div class="slab">cópias</div><div class="sbar"><div class="sfill" style="width:8%;background:var(--green)"></div></div></div>
+      </div>
+      <div class="abody">
+        <div class="dtags"><a class="dtag" href="https://adstransparency.google.com" target="_blank">Buscar nome no Transparency ↗</a></div>
+        <div class="sigs">
+          <div class="sig"><span class="sico">📈</span><span class="stxt">Escala</span><span class="sval2 cg">1→4 (novo!)</span></div>
+          <div class="sig"><span class="sico">⚡</span><span class="stxt">Status</span><span class="sval2 cg">Começando a funcionar</span></div>
+        </div>
+        <div class="chks">
+          <div class="chk" onclick="toggleCheck(this)"><div class="cbox"></div><span class="clabel">Buscar nome no Transparency</span></div>
+          <div class="chk" onclick="toggleCheck(this)"><div class="cbox"></div><span class="clabel">Monitorar se sobe para 10+</span></div>
+        </div>
+        <textarea class="narea" placeholder="Suas anotações..."></textarea>
+        <div class="acts">
+          <a href="https://adstransparency.google.com" target="_blank" class="btn bp">🔍 Espionar</a>
+          <button class="btn bo" onclick="saveAdv('Timothy McKinlay','timothy')">💾 Salvar</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="acard">
+      <div class="ahead">
+        <div><div class="aname">Moonshot Marketing LTD</div><div class="alegal">Reino Unido · Agência PPC</div>
+        <div class="abadges"><span class="badge bs">Search</span><span class="badge bd">Display</span><span class="badge bsh">Shopping</span></div></div>
+        <div class="smeter"><div class="snum cb">×12</div><div class="slab">cópias</div><div class="sbar"><div class="sfill" style="width:24%;background:var(--blue)"></div></div></div>
+      </div>
+      <div class="abody">
+        <div class="dtags"><a class="dtag" href="https://adstransparency.google.com" target="_blank">moonshot-marketing.com ↗</a></div>
+        <div class="sigs">
+          <div class="sig"><span class="sico">📈</span><span class="stxt">Escala</span><span class="sval2 cb">1→4→12</span></div>
+          <div class="sig"><span class="sico">🎯</span><span class="stxt">Rede</span><span class="sval2">Search + Shopping</span></div>
+        </div>
+        <div class="chks">
+          <div class="chk" onclick="toggleCheck(this)"><div class="cbox"></div><span class="clabel">Ver anúncios Shopping</span></div>
+          <div class="chk" onclick="toggleCheck(this)"><div class="cbox"></div><span class="clabel">Anotar palavras-chave Search</span></div>
+        </div>
+        <textarea class="narea" placeholder="Suas anotações..."></textarea>
+        <div class="acts">
+          <a href="https://adstransparency.google.com" target="_blank" class="btn bp">🔍 Espionar</a>
+          <button class="btn bo" onclick="saveAdv('Moonshot Marketing','moonshot')">💾 Salvar</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ══ DESCOBERTA ══ -->
+<div id="page-descoberta" class="page">
+
+  <div class="qb">
+    <div class="qb-title">⚙️ Gerador de Busca — Monte sua pesquisa no Google Transparency</div>
+    <div class="qb-row">
+      <div class="qb-lbl">Nicho:</div>
+      <div class="chips" id="qN">
+        <div class="chip active" onclick="selChip(this,'qN')">Saúde</div>
+        <div class="chip" onclick="selChip(this,'qN')">Beleza</div>
+        <div class="chip" onclick="selChip(this,'qN')">Finanças</div>
+        <div class="chip" onclick="selChip(this,'qN')">Gadgets</div>
+        <div class="chip" onclick="selChip(this,'qN')">Cursos</div>
+        <div class="chip" onclick="selChip(this,'qN')">Nutra</div>
+        <div class="chip" onclick="selChip(this,'qN')">Ecom</div>
+        <div class="chip" onclick="selChip(this,'qN')">Educação</div>
+        <div class="chip" onclick="selChip(this,'qN')">Próstata</div>
+        <div class="chip" onclick="selChip(this,'qN')">Saúde Masc</div>
+        <div class="chip" onclick="selChip(this,'qN')">Fungos</div>
+        <div class="chip" onclick="selChip(this,'qN')">Emagrecimento</div>
+        <div class="chip" onclick="selChip(this,'qN')">Ouvido</div>
+      </div>
+    </div>
+    <div class="qb-row">
+      <div class="qb-lbl">País:</div>
+      <div class="chips" id="qP">
+        <div class="chip active" onclick="selChip(this,'qP')">Brasil</div>
+        <div class="chip" onclick="selChip(this,'qP')">EUA</div>
+        <div class="chip" onclick="selChip(this,'qP')">Global</div>
+      </div>
+    </div>
+    <div class="qb-result">
+      <span style="font-size:10px;color:var(--muted2)">Busque:</span>
+      <span class="qb-query" id="qRes">produtos de Saúde no Brasil</span>
+      <button class="qb-copy" onclick="copyQ()">Copiar</button>
+      <a href="https://adstransparency.google.com" target="_blank" class="btn bp" style="padding:5px 10px;font-size:10px">Abrir Transparency →</a>
+    </div>
+  </div>
+
+  <div class="seclabel">16 Nichos — Clique para ver os maiores anunciantes escalando</div>
+  <div class="nicho-grid" id="nichoGrid"></div>
+
+  <div id="foundSection" style="display:none">
+    <div class="found-header" id="foundTitle"></div>
+    <div class="found-grid" id="foundGrid"></div>
+  </div>
+
+</div>
+
+<!-- ══ ALERTAS ══ -->
+<div id="page-alertas" class="page">
+  <div class="legbox">
+    <div class="legtitle">🎯 Leia o Sinal — O que cada nível significa:</div>
+    <div class="legrow"><span class="legico">⚡</span><span class="legcp" style="color:var(--muted2)">×1</span><span class="legwhat">Testando o mercado</span><span class="legact" style="color:var(--muted2)">→ Observar</span></div>
+    <div class="legrow"><span class="legico">📈</span><span class="legcp cb">×4</span><span class="legwhat">Começou a funcionar</span><span class="legact cb">→ Anotar e estudar</span></div>
+    <div class="legrow"><span class="legico">🔥</span><span class="legcp cg">×10</span><span class="legwhat">Anúncio lucrativo confirmado</span><span class="legact cg">→ Copiar estrutura</span></div>
+    <div class="legrow"><span class="legico">🚀</span><span class="legcp cy">×50</span><span class="legwhat">Mega escala — muito dinheiro</span><span class="legact cy">→ Subir AGORA</span></div>
+  </div>
+  <div class="fpanel">
+    <div class="fhead"><div class="ftitle">🔔 Alertas dos Seus 6 Anunciantes</div><span class="badge bhot">AO VIVO</span></div>
+    <div class="fbody" id="feedBody">
+      <div class="fi fire"><div class="ftop"><span class="fico">🚀</span><span class="fdom cy">Orbio World UAB</span><span class="ftime">há 2h</span></div><div class="fdesc">derila.com escalou de 10 → 50 cópias. Estude a estrutura do vídeo agora.</div><div class="fsteps"><span class="sp">×1</span><span class="sarr">→</span><span class="sp act">×4</span><span class="sarr">→</span><span class="sp act">×10</span><span class="sarr">→</span><span class="sp mega">×50 🚀</span></div></div>
+      <div class="fi fire"><div class="ftop"><span class="fico">🔥</span><span class="fdom cy">Convenity UAB</span><span class="ftime">há 4h</span></div><div class="fdesc">huusk.com: 4 → 22 cópias. Search + Display simultâneo. Oferta 50% off.</div><div class="fsteps"><span class="sp">×1</span><span class="sarr">→</span><span class="sp act">×4</span><span class="sarr">→</span><span class="sp mega">×22 🔥</span></div></div>
+      <div class="fi nw"><div class="ftop"><span class="fico">📈</span><span class="fdom cg">Moonshot Marketing</span><span class="ftime">há 6h</span></div><div class="fdesc">12 cópias ativas — Search + Shopping simultâneo.</div><div class="fsteps"><span class="sp">×1</span><span class="sarr">→</span><span class="sp act">×4</span><span class="sarr">→</span><span class="sp act">×12 📈</span></div></div>
+      <div class="fi nw"><div class="ftop"><span class="fico">📈</span><span class="fdom cg">Derila</span><span class="ftime">há 8h</span></div><div class="fdesc">15 cópias YouTube. Dor pescoço → demonstração → urgência.</div><div class="fsteps"><span class="sp">×1</span><span class="sarr">→</span><span class="sp act">×4</span><span class="sarr">→</span><span class="sp act">×15 🔥</span></div></div>
+      <div class="fi"><div class="ftop"><span class="fico">⚡</span><span class="fdom">Timothy McKinlay</span><span class="ftime">há 12h</span></div><div class="fdesc">Primeiro sinal: 1 → 4 cópias. Monitorar próximas 48h.</div><div class="fsteps"><span class="sp">×1</span><span class="sarr">→</span><span class="sp act">×4 📈</span><span class="sarr">→</span><span class="sp">×10 ?</span></div></div>
+      <div class="fi"><div class="ftop"><span class="fico">📊</span><span class="fdom">Lummerce I.K.E.</span><span class="ftime">há 18h</span></div><div class="fdesc">8 cópias Search. Crescimento estável.</div><div class="fsteps"><span class="sp">×1</span><span class="sarr">→</span><span class="sp act">×4</span><span class="sarr">→</span><span class="sp act">×8 📈</span></div></div>
+    </div>
+  </div>
+  <div class="seclabel">Ferramentas Gratuitas</div>
+  <div class="tgrid">
+    <a href="https://adstransparency.google.com" target="_blank" class="tcard"><span class="tico">🔍</span><div><div class="tname">Google Ads Transparency</div><div class="tdesc">Todos os anúncios ativos de qualquer domínio</div></div><span class="tfree">100% GRÁTIS</span></a>
+    <a href="https://ads.google.com" target="_blank" class="tcard"><span class="tico">📊</span><div><div class="tname">Auction Insights</div><div class="tdesc">Dentro do Google Ads — compara com concorrentes</div></div><span class="tfree">100% GRÁTIS</span></a>
+    <a href="https://www.spyfu.com" target="_blank" class="tcard"><span class="tico">🕵️</span><div><div class="tname">SpyFu</div><div class="tdesc">Palavras-chave e histórico dos concorrentes</div></div><span class="tfree">GRÁTIS limitado</span></a>
+    <a href="https://bigspy.com/br" target="_blank" class="tcard"><span class="tico">🌐</span><div><div class="tname">BigSpy</div><div class="tdesc">+1 bilhão de anúncios de todas as plataformas</div></div><span class="tfree">GRÁTIS limitado</span></a>
+    <a href="https://ispionage.com" target="_blank" class="tcard"><span class="tico">📡</span><div><div class="tname">iSpionage</div><div class="tdesc">Alertas de novos anúncios em tempo real</div></div><span class="tfree">GRÁTIS limitado</span></a>
+    <a href="https://chromewebstore.google.com" target="_blank" class="tcard"><span class="tico">🧩</span><div><div class="tname">Extensões Chrome</div><div class="tdesc">Ad Detective · AdScanner · Spy ADS</div></div><span class="tfree">100% GRÁTIS</span></a>
+  </div>
+</div>
+
+<!-- ══ SALVOS ══ -->
+<div id="page-salvos" class="page">
+  <div id="savedEmpty" class="sempty"><div class="sempty-ico">💾</div><div style="font-weight:700;margin-bottom:6px">Nenhum anunciante salvo ainda</div><div style="font-size:12px">Clique em "Salvar" no Radar ou nos resultados da Descoberta</div></div>
+  <div class="svgrid" id="savedGrid"></div>
+</div>
+
+<!-- ══ GUIA ══ -->
+<div id="page-guia" class="page">
+  <div style="font-family:'Bebas Neue',sans-serif;font-size:28px;letter-spacing:1px;margin-bottom:8px">Como Espionar e Lucrar — Guia Rápido</div>
+  <div style="color:var(--muted2);margin-bottom:20px;line-height:1.6;font-size:12px">Passo a passo completo para iniciantes. Custo: R$ 0,00.</div>
+  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:20px">
+    <div style="background:var(--card);border:1px solid var(--border);border-radius:10px;padding:16px;position:relative;overflow:hidden">
+      <div style="font-family:'Bebas Neue',sans-serif;font-size:50px;color:var(--border2);position:absolute;top:6px;right:10px;line-height:1">01</div>
+      <div style="font-size:22px;margin-bottom:8px">🔍</div>
+      <div style="font-weight:700;font-size:13px;color:var(--green);margin-bottom:6px">Abrir o Transparency</div>
+      <div style="font-size:11px;color:var(--muted2);line-height:1.6">Acesse <strong>adstransparency.google.com</strong>. Digite o domínio do concorrente. Veja TODOS os anúncios ativos de graça.</div>
+    </div>
+    <div style="background:var(--card);border:1px solid var(--border);border-radius:10px;padding:16px;position:relative;overflow:hidden">
+      <div style="font-family:'Bebas Neue',sans-serif;font-size:50px;color:var(--border2);position:absolute;top:6px;right:10px;line-height:1">02</div>
+      <div style="font-size:22px;margin-bottom:8px">📊</div>
+      <div style="font-weight:700;font-size:13px;color:var(--green);margin-bottom:6px">Ler o Sinal de Escala</div>
+      <div style="font-size:11px;color:var(--muted2);line-height:1.6">×1 testando · ×4 funcionando · ×10 lucrativo · ×50 copiar AGORA. Ninguém duplica anúncio ruim.</div>
+    </div>
+    <div style="background:var(--card);border:1px solid var(--border);border-radius:10px;padding:16px;position:relative;overflow:hidden">
+      <div style="font-family:'Bebas Neue',sans-serif;font-size:50px;color:var(--border2);position:absolute;top:6px;right:10px;line-height:1">03</div>
+      <div style="font-size:22px;margin-bottom:8px">✍️</div>
+      <div style="font-weight:700;font-size:13px;color:var(--green);margin-bottom:6px">Anotar a Estrutura</div>
+      <div style="font-size:11px;color:var(--muted2);line-height:1.6">Headline · Descrição · CTA · Oferta · URL da landing page. Use as notas em cada card do Radar.</div>
+    </div>
+    <div style="background:var(--card);border:1px solid var(--border);border-radius:10px;padding:16px;position:relative;overflow:hidden">
+      <div style="font-family:'Bebas Neue',sans-serif;font-size:50px;color:var(--border2);position:absolute;top:6px;right:10px;line-height:1">04</div>
+      <div style="font-size:22px;margin-bottom:8px">🔎</div>
+      <div style="font-weight:700;font-size:13px;color:var(--green);margin-bottom:6px">Descobrir Novos</div>
+      <div style="font-size:11px;color:var(--muted2);line-height:1.6">Aba "Descobrir Novos" → escolha um nicho → veja os maiores anunciantes escalando → espione cada um.</div>
+    </div>
+    <div style="background:var(--card);border:1px solid var(--border);border-radius:10px;padding:16px;position:relative;overflow:hidden">
+      <div style="font-family:'Bebas Neue',sans-serif;font-size:50px;color:var(--border2);position:absolute;top:6px;right:10px;line-height:1">05</div>
+      <div style="font-size:22px;margin-bottom:8px">🔑</div>
+      <div style="font-weight:700;font-size:13px;color:var(--green);margin-bottom:6px">Palavras-Chave</div>
+      <div style="font-size:11px;color:var(--muted2);line-height:1.6">SpyFu.com (grátis) → busque o domínio → veja as palavras que eles compram → use as mesmas na sua campanha.</div>
+    </div>
+    <div style="background:var(--card);border:1px solid var(--border);border-radius:10px;padding:16px;position:relative;overflow:hidden">
+      <div style="font-family:'Bebas Neue',sans-serif;font-size:50px;color:var(--border2);position:absolute;top:6px;right:10px;line-height:1">06</div>
+      <div style="font-size:22px;margin-bottom:8px">🚀</div>
+      <div style="font-weight:700;font-size:13px;color:var(--green);margin-bottom:6px">Lançar e Repetir</div>
+      <div style="font-size:11px;color:var(--muted2);line-height:1.6">Lance sua campanha com a mesma estrutura. Volte todo dia, monitore quem escalou, ajuste e repita.</div>
+    </div>
+  </div>
+</div>
+
+<script>
+// CLOCK
+function tick(){const n=new Date();document.getElementById('clk').textContent=n.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit',second:'2-digit'})}
+tick();setInterval(tick,1000);
+
+// TABS
+function showPage(id,el){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  if(el&&el.classList)el.classList.add('active');
+}
+
+// CHECKLIST
+function toggleCheck(el){el.classList.toggle('checked');el.querySelector('.cbox').textContent=el.classList.contains('checked')?'✓':''}
+
+// QUERY BUILDER
+function selChip(el,g){document.querySelectorAll('#'+g+' .chip').forEach(c=>c.classList.remove('active'));el.classList.add('active');updateQ()}
+function updateQ(){
+  const n=document.querySelector('#qN .chip.active');
+  const p=document.querySelector('#qP .chip.active');
+  document.getElementById('qRes').textContent='produtos de '+(n?n.textContent:'Saúde')+' no '+(p?p.textContent:'Brasil');
+}
+function copyQ(){navigator.clipboard.writeText(document.getElementById('qRes').textContent).then(()=>toast('✓ Busca copiada!')).catch(()=>toast('Copie manualmente'))}
+
+// NICHOS
+const nichos=[
+  {id:'saude',ico:'💊',name:'Saúde & Bem-Estar',desc:'Suplementos, dor, sono, energia.',heat:5,tags:['Search','Display','YouTube'],cls:'c1'},
+  {id:'financas',ico:'💰',name:'Finanças',desc:'Investimento, cripto, renda passiva.',heat:4,tags:['Search','YouTube'],cls:'c2'},
+  {id:'gadgets',ico:'📱',name:'Gadgets',desc:'Produtos inovadores com vídeo. Nicho da Orbio World.',heat:5,tags:['YouTube','Display'],cls:'c3'},
+  {id:'beleza',ico:'💄',name:'Beleza & Skincare',desc:'Anti-aging, cabelo, pele.',heat:4,tags:['Display','Shopping'],cls:'c4'},
+  {id:'cursos',ico:'🎓',name:'Infoprodutos',desc:'Cursos online, ebooks, mentorias.',heat:4,tags:['Search','YouTube'],cls:'c5'},
+  {id:'ia',ico:'🤖',name:'Inteligência Artificial',desc:'Ferramentas IA, automação.',heat:5,tags:['Search','Display'],cls:'c6'},
+  {id:'nutra',ico:'🧬',name:'Nutraceuticos',desc:'Suplementos, vitaminas, colágeno.',heat:5,tags:['Search','YouTube','Shopping'],cls:'c1'},
+  {id:'ecom',ico:'🛒',name:'E-commerce',desc:'Maior volume de gasto no Google Ads.',heat:5,tags:['Shopping','Search'],cls:'c2'},
+  {id:'ed',ico:'📚',name:'Educação (ED)',desc:'Faculdades EAD, concursos, idiomas.',heat:4,tags:['Search','YouTube'],cls:'c3'},
+  {id:'prostata',ico:'🫀',name:'Próstata',desc:'CPC altíssimo. Homens 45+ convertem rápido.',heat:5,tags:['Search','Display'],cls:'c4'},
+  {id:'edmasculina',ico:'⚡',name:'Disfunção Erétil',desc:'Alta conversão. Busca discreta online.',heat:5,tags:['Search','Display'],cls:'c5'},
+  {id:'saudemasculina',ico:'💪',name:'Saúde Masculina',desc:'Testosterona, vitalidade. Crescendo 40%/ano.',heat:5,tags:['Search','YouTube'],cls:'c6'},
+  {id:'dorouvido',ico:'👂',name:'Dor de Ouvido',desc:'Zumbido, tinnitus. Busca urgente.',heat:5,tags:['Search','Display'],cls:'c1'},
+  {id:'fungos',ico:'🦠',name:'Fungos & Micose',desc:'Alto volume busca. Vergonhoso = compra online.',heat:5,tags:['Search','Shopping'],cls:'c2'},
+  {id:'weightloss',ico:'⚖️',name:'Weight Loss',desc:'Maior nicho do mundo em Google Ads.',heat:5,tags:['Search','YouTube','Display'],cls:'c3'},
+];
+
+const nichoData={
+  saude:[{n:'Nuubu.com',s:'Detox / Bem-Estar',x:38},{n:'KoroSlim.com',s:'Emagrecimento',x:25},{n:'FlexoBliss.com',s:'Dor nas costas',x:18},{n:'SilencilSupplement.com',s:'Tinnitus',x:14},{n:'VigorNow.com',s:'Vitalidade masculina',x:11},{n:'GlucoFort.com',s:'Controle açúcar',x:9}],
+  financas:[{n:'BrasilBitcoin.com.br',s:'Cripto',x:30},{n:'CursoBolsa.com.br',s:'Renda variável',x:22},{n:'InvestidorSardinha.com',s:'Ed. financeira',x:17},{n:'TraderBrasil.com',s:'Day trade',x:13},{n:'RendaPassiva.com',s:'Renda passiva',x:8},{n:'FinanceiraGuru.com',s:'Controle financeiro',x:6}],
+  gadgets:[{n:'Synoshi.com',s:'Limpeza turbo',x:45},{n:'Tvidler.com',s:'Limpador de ouvido',x:28},{n:'Matsato.com',s:'Faca japonesa',x:14},{n:'BackJoy.com',s:'Suporte postural',x:10},{n:'OstrichPillow.com',s:'Travesseiro ergonômico',x:16},{n:'FlyWithWifi.com',s:'Roteador portátil',x:7}],
+  beleza:[{n:'HairFortin.com',s:'Queda de cabelo',x:32},{n:'SkinCell.com',s:'Anti-aging',x:21},{n:'MeNoMore.com',s:'Suor excessivo',x:15},{n:'TitanGel.com',s:'Pele masculina',x:12},{n:'NuFace.com',s:'Microagulhamento',x:9},{n:'GlowRecipe.com',s:'Skincare coreano',x:7}],
+  cursos:[{n:'Hotmart.com',s:'Plataforma infoprodutos',x:60},{n:'DigitalManager.guru',s:'Marketing digital',x:24},{n:'MentoriaTrafego.com',s:'Tráfego pago',x:18},{n:'CopywriterBR.com',s:'Copywriting',x:13},{n:'InglezJa.com.br',s:'Inglês online',x:10},{n:'ProgramadorBR.com',s:'Programação',x:8}],
+  ia:[{n:'Jasper.ai',s:'IA para copywriting',x:35},{n:'Copy.ai',s:'Textos IA',x:20},{n:'Pictory.ai',s:'Vídeo com IA',x:16},{n:'Synthesia.io',s:'Avatar IA',x:14},{n:'MidJourney.com',s:'Imagens IA',x:11},{n:'Descript.com',s:'Áudio/vídeo IA',x:8}],
+  nutra:[{n:'LiveGoodSupplements.com',s:'Multi suplementos',x:48},{n:'OkinawaFlat.com',s:'Emagrecedor japonês',x:38},{n:'BioFit.com',s:'Probiótico',x:30},{n:'MetaBoost.com',s:'Acelerador metabólico',x:25},{n:'CollagenBR.com.br',s:'Colágeno',x:20},{n:'WheyGold.com.br',s:'Proteína whey',x:18},{n:'OmegaForte.com.br',s:'Ômega 3',x:14},{n:'VitaminaD3K2.com.br',s:'D3+K2',x:11},{n:'CrominiumSlim.com',s:'Controle peso',x:9},{n:'TurmaricPlus.com',s:'Cúrcuma',x:7}],
+  ecom:[{n:'Shopee.com.br',s:'Marketplace geral',x:80},{n:'MercadoLivre.com.br',s:'Marketplace',x:75},{n:'Shein.com.br',s:'Moda dropshipping',x:55},{n:'Amazon.com.br',s:'Marketplace premium',x:50},{n:'CasasBahia.com.br',s:'Eletro/móveis',x:40},{n:'Netshoes.com.br',s:'Esportes',x:28},{n:'OList.com',s:'Dropshipping B2B',x:22},{n:'Dropi.com.br',s:'Plataforma dropshipping',x:18},{n:'TinyERP.com.br',s:'Gestão ecom',x:14},{n:'WakeCommerce.com.br',s:'Loja virtual',x:10}],
+  ed:[{n:'Anhanguera.com.br',s:'Faculdade EAD',x:65},{n:'Unopar.com.br',s:'Graduação EAD',x:58},{n:'Descomplica.com.br',s:'Cursinho vestibular',x:42},{n:'Estrategia.com.br',s:'Concursos',x:36},{n:'CCI.com.br',s:'Inglês online',x:28},{n:'Wizard.com.br',s:'Idiomas',x:22},{n:'Stoodi.com.br',s:'ENEM',x:18},{n:'DataCamp.com',s:'Dados/IA',x:15},{n:'AluraCursos.com.br',s:'Programação',x:13},{n:'Pós-grad.com.br',s:'Pós-graduação',x:9}],
+  prostata:[{n:'ProstaBiome.com',s:'Próstata natural',x:44},{n:'ProstaStream.com',s:'Urinário',x:38},{n:'ActiFlow.com',s:'Fluxo urinário',x:32},{n:'ProstaVive.com',s:'Próstata avançada',x:27},{n:'ProstaClear.com.br',s:'Próstata + testo',x:22},{n:'BetaSitosterol.com.br',s:'Beta-sitosterol',x:17},{n:'ZincoProstata.com.br',s:'Zinco + selênio',x:13},{n:'PalmettoBR.com.br',s:'Saw Palmetto',x:10},{n:'UrinoFort.com.br',s:'Urinário noturno',x:8},{n:'HormonioMasc.com',s:'Hormônio masculino',x:6}],
+  edmasculina:[{n:'MenXtend.com',s:'Desempenho DE',x:50},{n:'VigorNowPlus.com',s:'Vitalidade + ereção',x:42},{n:'RockHard.com',s:'Fórmula DE',x:36},{n:'HardSteel.com',s:'Libido + DE',x:30},{n:'TestoPrime.com',s:'Testosterona',x:25},{n:'MaxPerformer.com',s:'Performance sexual',x:20},{n:'ViraxPlus.com.br',s:'DE natural BR',x:16},{n:'ErecaoTotal.com.br',s:'Método ereção',x:13},{n:'PotenciaMax.com.br',s:'Potência masculina',x:10},{n:'HomemVigoroso.com.br',s:'Saúde sexual',x:7}],
+  saudemasculina:[{n:'TestoFuel.com',s:'Testosterona natural',x:46},{n:'TestoMax.com',s:'Ganho massa',x:40},{n:'HunterTest.com',s:'Testo premium',x:33},{n:'PrimeMale.com',s:'Hormônios 40+',x:28},{n:'Nugenix.com',s:'Testosterona livre',x:24},{n:'VidaHormonalBR.com.br',s:'Reposição hormonal',x:19},{n:'HomemForte.com.br',s:'Vitalidade homem',x:15},{n:'MasculinoTotal.com.br',s:'Saúde masculina',x:12},{n:'TestoBrasil.com.br',s:'Suplemento testo',x:9},{n:'VidaMasculina.com.br',s:'Blog saúde homem',x:6}],
+  dorouvido:[{n:'Tvidler.com',s:'Limpador ouvido viral',x:42},{n:'Silencil.com',s:'Zumbido / tinnitus',x:36},{n:'SonoVive.com',s:'Saúde auditiva',x:28},{n:'NeuroRise.com',s:'Audição + memória',x:24},{n:'ClearSound.com',s:'Perda auditiva',x:19},{n:'AudiClear.com.br',s:'Zumbido BR',x:15},{n:'OuvidoSaudavel.com.br',s:'Infecção ouvido',x:12},{n:'TinnitusRelief.com',s:'Alívio tinnitus',x:9},{n:'EarDrop.com.br',s:'Gotas naturais',x:7},{n:'ZumBimOff.com.br',s:'Zumbido fim',x:5}],
+  fungos:[{n:'Kerassentials.com',s:'Óleo antifúngico',x:52},{n:'FungoSem.com.br',s:'Fungos pés BR',x:40},{n:'MycrosynPro.com',s:'Suplemento antifúngico',x:34},{n:'FungusEliminator.com',s:'Fungo unhas',x:28},{n:'NailFungusKiller.com',s:'Fungo unhas pés',x:22},{n:'CandidaClear.com.br',s:'Candidíase',x:18},{n:'MicoseTratamento.com.br',s:'Micose corpo',x:14},{n:'AntifungicoNat.com.br',s:'Antifúngico natural',x:11},{n:'TeaTreeOilBR.com.br',s:'Óleo melaleuca',x:8},{n:'PesSaudaveis.com.br',s:'Pé de atleta',x:5}],
+  weightloss:[{n:'Exipure.com',s:'Gordura marrom',x:60},{n:'Alpilean.com',s:'Temperatura corpo',x:55},{n:'IkariaBellyJuice.com',s:'Suco emagrecedor',x:48},{n:'JavaBurn.com',s:'Café emagrecedor',x:42},{n:'PhenQ.com',s:'Termogênico premium',x:36},{n:'LeanBiome.com',s:'Probiótico emagrecimento',x:30},{n:'TropiSlim.com',s:'Emagrecimento tropical',x:25},{n:'EmagreceBR.com.br',s:'Suplemento BR',x:20},{n:'QueimadorGordura.com.br',s:'Termogênico nacional',x:15},{n:'DijetaRapida.com.br',s:'Método dieta',x:10}],
+};
+
+const labels={saude:'💊 Saúde & Bem-Estar',financas:'💰 Finanças',gadgets:'📱 Gadgets',beleza:'💄 Beleza',cursos:'🎓 Infoprodutos',ia:'🤖 IA',nutra:'🧬 Nutraceuticos',ecom:'🛒 E-commerce',ed:'📚 Educação',prostata:'🫀 Próstata',edmasculina:'⚡ Disfunção Erétil',saudemasculina:'💪 Saúde Masculina',dorouvido:'👂 Dor de Ouvido',fungos:'🦠 Fungos & Micose',weightloss:'⚖️ Weight Loss'};
+
+// Build nicho grid
+const ng=document.getElementById('nichoGrid');
+nichos.forEach(n=>{
+  const hbars=[...Array(5)].map((_,i)=>`<div class="hb ${i<n.heat?(n.heat===5?'f':'h'):''}"></div>`).join('');
+  const tags=n.tags.map(t=>`<span class="ntag">${t}</span>`).join('');
+  ng.innerHTML+=`<div class="nc ${n.cls}" id="nc-${n.id}" onclick="loadNicho('${n.id}',this)">
+    <div class="nc-ico">${n.ico}</div>
+    <div class="nc-name">${n.name}</div>
+    <div class="nc-desc">${n.desc}</div>
+    <div class="heat-row"><span class="heat-lbl">Calor</span><div class="hbars">${hbars}</div></div>
+    <div class="nc-tags">${tags}</div>
+    <button class="nc-btn">Ver Anunciantes ↓</button>
+  </div>`;
+});
+
+function loadNicho(id,el){
+  document.querySelectorAll('.nc').forEach(c=>c.classList.remove('sel'));
+  el.classList.add('sel');
+  const data=nichoData[id]||[];
+  document.getElementById('foundSection').style.display='block';
+  document.getElementById('foundTitle').textContent=labels[id]+' — Maiores Anunciantes Escalando';
+  const g=document.getElementById('foundGrid');
+  g.innerHTML='';
+  const max=Math.max(...data.map(d=>d.x));
+  data.forEach(d=>{
+    const pct=Math.round(d.x/max*100);
+    const col=d.x>=40?'var(--red)':d.x>=20?'var(--yellow)':d.x>=10?'var(--green)':'var(--blue)';
+    const sig=d.x>=40?'🚀 Mega — copiar AGORA':d.x>=20?'🔥 Lucrativo confirmado':d.x>=10?'📈 Escalando bem':'⚡ Crescendo';
+    const c=document.createElement('div');c.className='fc';
+    c.innerHTML=`<div class="fc-name">${d.n}</div><div class="fc-nicho">${d.s}</div>
+    <div class="fc-scale">
+      <div><div class="fc-num" style="color:${col}">×${d.x}</div></div>
+      <div class="fc-bar-wrap"><div class="fc-bar"><div class="fc-fill" style="width:${pct}%;background:${col}"></div></div><div class="fc-signal">${sig}</div></div>
+    </div>
+    <div class="fc-acts">
+      <a href="https://adstransparency.google.com" target="_blank" class="btn bp">🔍 Espionar</a>
+      <button class="btn bo" onclick="saveAdv('${d.n}','f${d.n.replace(/[^a-z0-9]/gi,'')}')">💾 Salvar</button>
+    </div>`;
+    g.appendChild(c);
+  });
+  el.scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+
+// SAVED
+let saved=[];
+function saveAdv(name,id){
+  const btn=event.target;
+  if(saved.find(s=>s.id===id)){toast('Já salvo!');return;}
+  btn.classList.add('bsav');btn.textContent='✓ Salvo';
+  const noteEl=document.getElementById('note-'+id);
+  const note=noteEl?noteEl.value:'';
+  saved.push({id,name,note,time:new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})});
+  const cnt=saved.length;
+  document.getElementById('savedCount').textContent=cnt;
+  document.getElementById('svCount').textContent=cnt;
+  document.getElementById('savedEmpty').style.display='none';
+  const g=document.getElementById('savedGrid');
+  const c=document.createElement('div');c.className='svcard';
+  c.innerHTML=`<div class="svname">${name}</div><div class="svtime">Salvo às ${saved[saved.length-1].time}</div><div class="svnote">${note||'Sem anotações.'}</div><a href="https://adstransparency.google.com" target="_blank" class="btn bp" style="font-size:10px;padding:6px 10px">🔍 Espionar</a>`;
+  g.appendChild(c);
+  const fb=document.getElementById('feedBody');
+  const fi=document.createElement('div');fi.className='fi nw';
+  fi.innerHTML=`<div class="ftop"><span class="fico">💾</span><span class="fdom cg">${name}</span><span class="ftime">agora</span></div><div class="fdesc">Salvo. Abra o Transparency e espione agora.</div>`;
+  fb.prepend(fi);
+  toast('✓ '+name+' salvo!');
+}
+
+function toast(msg){
+  const t=document.getElementById('toast');t.textContent=msg;
+  t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2500);
+}
+</script>
+</body>
+</html>
